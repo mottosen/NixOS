@@ -70,7 +70,6 @@ in
     };
     extraHosts = ''
       127.0.0.2 local.appstract.cloud
-      127.0.0.1 thephyllosopher.com
     '';
   };
 
@@ -200,15 +199,6 @@ in
     ];
   };
 
-  programs.yazi = {
-    enable = true;
-    package = pkgs.yazi.override {
-      extraPackages = with pkgs; [
-        ueberzugpp
-      ];
-    };
-  };
-
   environment.systemPackages = with pkgs; [
     # cli
     busybox
@@ -236,6 +226,10 @@ in
     lazydocker
     inputs.pwndbg.packages.${system}.default
     ranger
+    # Deliberately not programs.yazi: that module always passes a `settings`
+    # submodule, which makes the wrapper pin YAZI_CONFIG_HOME to a store path
+    # and ignore ~/.config/yazi. Plain override leaves it unset.
+    (yazi.override { extraPackages = [ ueberzugpp ]; })
     vim
     bluetui
 
